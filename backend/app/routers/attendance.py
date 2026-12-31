@@ -23,7 +23,24 @@ router = APIRouter(prefix="/api/attendance", tags=["Attendance"])
 
 
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/jpg", "image/png", "image/webp"}
-ALLOWED_AUDIO_TYPES = {"audio/wav", "audio/x-wav", "audio/mpeg", "audio/mp3", "audio/webm", "audio/ogg", "audio/mp4", "audio/x-m4a", "video/webm"}
+ALLOWED_AUDIO_TYPES = {
+    "audio/wav",
+    "audio/x-wav",
+    "audio/mpeg",
+    "audio/mp3",
+    "audio/webm",
+    "audio/ogg",
+    "audio/mp4",
+    "audio/aac",
+    "audio/flac",
+    "audio/x-m4a",
+    "video/webm",
+    "video/mp4",
+}
+
+
+def _base_mime(content_type: str | None) -> str:
+    return (content_type or "").split(";")[0].strip().lower()
 
 
 def _verify_teacher_subject(subject_id: int, teacher_id: int) -> dict:
@@ -59,7 +76,8 @@ async def analyze_face_attendance(
     total_faces = 0
 
     for idx, photo in enumerate(photos):
-        if photo.content_type and photo.content_type.lower() not in ALLOWED_IMAGE_TYPES:
+        img_mime = _base_mime(photo.content_type)
+        if img_mime and img_mime not in ALLOWED_IMAGE_TYPES:
             raise HTTPException(status_code=415, detail=f"Photo {idx + 1} has unsupported image type.")
         image_bytes = await photo.read()
         if not image_bytes:
@@ -128,7 +146,8 @@ async def analyze_voice_attendance(
     settings = get_settings()
     _verify_teacher_subject(subject_id, user["user_id"])
 
-    if audio.content_type and audio.content_type.lower() not in ALLOWED_AUDIO_TYPES:
+    audio_mime = _base_mime(audio.content_type)
+    if audio_mime and audio_mime not in ALLOWED_AUDIO_TYPES:
         raise HTTPException(status_code=415, detail="Unsupported audio type. Please upload WAV, MP3, WEBM, OGG, or M4A.")
     audio_bytes = await audio.read()
     if not audio_bytes:

@@ -250,3 +250,17 @@ def test_student_self_delete_biometric_profile():
     assert res.status_code == 200
     assert "deleted" in res.json()["message"].lower()
 
+
+def test_audio_mime_with_codecs_parameter_allowed():
+    token = create_access_token(subject_id=1, role="teacher", name="Prof", username="prof")
+    fake_sub = {"subject_id": 101, "subject_code": "CS101", "name": "Intro", "section": "A", "teacher_id": 1}
+    with patch("app.routers.attendance.get_subject_by_id", return_value=fake_sub):
+        res = client.post(
+            "/api/attendance/analyze-voice",
+            data={"subject_id": "101"},
+            files={"audio": ("clip.webm", b"", "audio/webm;codecs=opus")},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+    # Passes MIME check (415) and hits empty-audio check (400)
+    assert res.status_code == 400
+

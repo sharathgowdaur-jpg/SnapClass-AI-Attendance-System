@@ -35,11 +35,29 @@ router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
 
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/jpg", "image/png", "image/webp"}
-ALLOWED_AUDIO_TYPES = {"audio/wav", "audio/x-wav", "audio/mpeg", "audio/mp3", "audio/webm", "audio/ogg", "audio/mp4", "audio/x-m4a", "video/webm"}
+ALLOWED_AUDIO_TYPES = {
+    "audio/wav",
+    "audio/x-wav",
+    "audio/mpeg",
+    "audio/mp3",
+    "audio/webm",
+    "audio/ogg",
+    "audio/mp4",
+    "audio/aac",
+    "audio/flac",
+    "audio/x-m4a",
+    "video/webm",
+    "video/mp4",
+}
+
+
+def _base_mime(content_type: str | None) -> str:
+    return (content_type or "").split(";")[0].strip().lower()
 
 
 def _validate_image_upload(photo: UploadFile, data: bytes) -> None:
-    if photo.content_type and photo.content_type.lower() not in ALLOWED_IMAGE_TYPES:
+    mime = _base_mime(photo.content_type)
+    if mime and mime not in ALLOWED_IMAGE_TYPES:
         raise HTTPException(status_code=415, detail="Unsupported image type. Please upload JPG, PNG, or WEBP.")
     _validate_image_size(data)
 
@@ -207,7 +225,8 @@ async def student_register(
     face_emb = encodings[0].tolist()
     voice_emb = None
     if audio is not None:
-        if audio.content_type and audio.content_type.lower() not in ALLOWED_AUDIO_TYPES:
+        audio_mime = _base_mime(audio.content_type)
+        if audio_mime and audio_mime not in ALLOWED_AUDIO_TYPES:
             raise HTTPException(status_code=415, detail="Unsupported audio type. Please upload WAV, MP3, WEBM, OGG, or M4A.")
         audio_bytes = await audio.read()
         if audio_bytes:
