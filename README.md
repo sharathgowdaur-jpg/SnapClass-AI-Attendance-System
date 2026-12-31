@@ -16,7 +16,7 @@
 
 ### Live Links
 - **Frontend (Vercel):** [https://snapclass-brown.vercel.app](https://snapclass-brown.vercel.app)
-- **Backend API (Render):** Deploy via [`render.yaml`](render.yaml) (expected: `https://snapclass-api.onrender.com`)
+- **Backend API (Render):** [https://snapclass-api-3oiq.onrender.com](https://snapclass-api-3oiq.onrender.com) ([Health Check](https://snapclass-api-3oiq.onrender.com/api/health) · [Swagger Docs](https://snapclass-api-3oiq.onrender.com/docs))
 
 </div>
 
