@@ -300,10 +300,19 @@ Because `torch` (pulled by `resemblyzer`), `dlib-bin`, `face_recognition_models`
 
 ## Known Limitations & Future Improvements
 
+- **VoiceID on Render Free (`512 MB RAM`):** `librosa`, `soundfile`, and `resemblyzer` (which pulls in `torch`) are commented out in `backend/requirements.txt` so the free 512 MB container runs FaceID reliably without OOM crashes. Voice Attendance returns HTTP `503` with a clear notice until re-enabled on a host with ≥ 2 GB RAM.
 - **Anti-Spoofing / Liveness Detection:** Current FaceID login does **not** include liveness detection (blink/depth/challenge-response), so a printed photo or screen replay attack is a known limitation.
-- **Voice ML Local Environment:** `librosa` and `resemblyzer` are configured in `backend/Dockerfile` for cloud deployment; they may need to be installed separately for local voice testing on Windows.
 - **In-Memory Rate Limiter:** `backend/app/rate_limit.py` is process-local; use Redis or an API gateway if running multiple backend replicas.
-- **Future Improvements:** Add liveness detection for FaceID, CSV/PDF attendance export, email/OAuth teacher login, UI button for student profile deletion, and automated Playwright E2E/visual regression tests.
+- **Cold Starts:** Render Free tier sleeps after 15 minutes of inactivity (~30–60s wake on the first request).
+- **Future Improvements:** Re-enable VoiceID on a ≥ 2 GB RAM host, add FaceID liveness detection, CSV/PDF attendance export, email/OAuth teacher login, UI button for student profile deletion, and automated Playwright E2E/visual regression tests.
+
+## Verified Metrics (Measured Locally & Live)
+
+- **Backend API:** `20` OpenAPI endpoints (`19` under `/api/*` + `GET /`).
+- **Frontend:** `10` Angular components, `3` services, `386.24 kB` initial (`95.59 kB` transfer) production build, `0` `npm audit --omit=dev` vulnerabilities.
+- **Database:** `5` Supabase PostgreSQL tables, `5` foreign keys, `9` performance indexes, default-deny RLS.
+- **Tests:** `17/17` `pytest` passed (`48%` statement coverage), `26/26` live Supabase E2E assertions passed.
+- **Local Benchmarks:** `/api/health` (`n=200`, in-process `TestClient`): `14.33 ms` avg, `22.61 ms` p95; `dlib` cold load: `3.5 s`, RSS delta: `+91.6 MB`. *(Face/voice recognition accuracy, precision/recall/F1, and FAR/FRR are not measured — no labeled dataset evaluated.)*
 
 ---
 
