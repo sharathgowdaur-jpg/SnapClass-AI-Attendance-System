@@ -24,7 +24,8 @@ dlib-bin>=19.24.6
 git+https://github.com/ageitgey/face_recognition_models
 setuptools<70.0.0
 
-# Voice Recognition ML
-librosa>=0.10.2
-soundfile>=0.12.1
-resemblyzer>=0.1.4
+# Voice Recognition ML (disabled on Render Free 512MB tier because torch + librosa OOMs 512MB RAM).
+# Re-enable these lines when deploying to a host with >= 2 GB RAM.
+# librosa>=0.10.2
+# soundfile>=0.12.1
+# resemblyzer>=0.1.4

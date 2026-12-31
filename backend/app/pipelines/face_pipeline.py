@@ -1,3 +1,4 @@
+import gc
 from io import BytesIO
 from threading import Lock
 from typing import Any, Dict, List, Optional, Tuple
@@ -15,10 +16,12 @@ _clf_lock = Lock()
 _trained_model_cache: Optional[Dict[str, Any] | int] = None
 
 
-def decode_image_bytes(image_bytes: bytes) -> np.ndarray:
-    """Decode uploaded image bytes to an RGB uint8 numpy array (EXIF orientation aware)."""
+def decode_image_bytes(image_bytes: bytes, max_dim: int = 800) -> np.ndarray:
+    """Decode uploaded image bytes to an RGB uint8 numpy array (EXIF-aware, resized for low RAM)."""
     img = Image.open(BytesIO(image_bytes))
     img = ImageOps.exif_transpose(img).convert("RGB")
+    if max(img.size) > max_dim:
+        img.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
     return np.array(img)
 
 
@@ -43,12 +46,13 @@ def load_dlib_models():
 def get_face_embeddings(image_np: np.ndarray) -> List[np.ndarray]:
     """Extract 128-d dlib face descriptors for every detected face in an RGB image."""
     detector, sp, facerec = load_dlib_models()
-    faces = detector(image_np, 1)
+    faces = detector(image_np, 0)
     encodings: List[np.ndarray] = []
     for face in faces:
         shape = sp(image_np, face)
         face_descriptor = facerec.compute_face_descriptor(image_np, shape, 1)
         encodings.append(np.array(face_descriptor, dtype=np.float64))
+    gc.collect()
     return encodings
 
 

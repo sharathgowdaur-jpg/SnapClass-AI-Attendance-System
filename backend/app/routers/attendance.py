@@ -10,7 +10,7 @@ from app.database import (
     get_subject_by_id,
 )
 from app.pipelines.face_pipeline import decode_image_bytes, predict_attendance
-from app.pipelines.voice_pipeline import process_bulk_audio
+from app.pipelines.voice_pipeline import is_voice_ml_available, process_bulk_audio
 from app.schemas import (
     AttendanceAnalysisResponse,
     AttendanceLogDraft,
@@ -156,6 +156,12 @@ async def analyze_voice_attendance(
         raise HTTPException(
             status_code=413,
             detail=f"Audio exceeds maximum size of {settings.max_audio_upload_mb} MB.",
+        )
+
+    if not is_voice_ml_available():
+        raise HTTPException(
+            status_code=503,
+            detail="Voice recognition is temporarily disabled on the free 512 MB server tier. Please use FaceID photo attendance, or upgrade backend RAM to >= 2 GB.",
         )
 
     enrolled_students = get_enrolled_students_for_subject(subject_id, include_embeddings=True)

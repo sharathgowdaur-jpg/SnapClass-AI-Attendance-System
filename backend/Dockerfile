@@ -7,13 +7,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     HOME=/home/appuser \
     NUMBA_CACHE_DIR=/tmp/numba_cache
 
-# System dependencies for dlib, librosa/soundfile, and git (for face_recognition_models)
+# System dependencies for dlib and git (for face_recognition_models)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     cmake \
     git \
-    libsndfile1 \
-    ffmpeg \
     libgl1 \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
